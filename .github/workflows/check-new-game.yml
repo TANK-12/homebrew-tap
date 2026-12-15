@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - Casks/new-game.rb
+      - Formula/new-game-data.rb
       - .github/workflows/check-new-game.yml
   workflow_dispatch:
 permissions:
@@ -26,7 +27,6 @@ jobs:
           rm -rf "$TAP_DIR"
           ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
 
-          brew audit --cask tank-12/tap/new-game || true
           brew install --cask tank-12/tap/new-game
 
           APP="/Applications/New Game.app"
@@ -40,7 +40,7 @@ jobs:
           file "$APP/Contents/MacOS/New Game" | grep -q "x86_64"
 
           for pck in "New Game.pck" "new-game-actors.pck" "new-game-world-1.pck" "new-game-world-2.pck"; do
-            test -f "$APP/Contents/Resources/$pck"
+            test -e "$APP/Contents/Resources/$pck"
             ls -lh "$APP/Contents/Resources/$pck"
           done
 

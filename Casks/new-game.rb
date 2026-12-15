@@ -14,17 +14,19 @@ cask "new-game" do
   on_intel do
     depends_on macos: ">= :high_sierra"
   end
+  depends_on formula: "tank-12/tap/new-game-data"
 
   app "New Game.app"
 
-  # Homebrew 7 replaced Ruby flight blocks with declarative steps; keep the
-  # legacy postflight block as fallback for older Homebrew installations.
+  # Homebrew 7 sandboxes postflight_steps offline; companion packs are already
+  # downloaded and SHA-256 verified by Formula/new-game-data.rb above, so this
+  # step clones/links them into New Game.app/Contents/Resources and clears quarantine.
   if self.class.method_defined?(:postflight_steps)
     postflight_steps do
       run "/bin/sh",
           args: [
             "-c",
-            'set -eu; fetch_pack() { idx="$1"; tot="$2"; name="$3"; url="$4"; want="$5"; sz="$6"; dst="$RES/$name"; if [ -f "$dst" ]; then   got="$(/usr/bin/shasum -a 256 "$dst" | /usr/bin/awk \'{print tolower($1)}\')";   if [ "$got" = "$want" ]; then echo "[$idx/$tot] $name already verified"; return 0; fi; fi; echo "[$idx/$tot] Downloading $name ($sz)..."; part="$dst.part.$$"; /usr/bin/curl -fL --retry 3 --progress-bar -o "$part" "$url" || { /bin/rm -f "$part"; exit 1; }; got="$(/usr/bin/shasum -a 256 "$part" | /usr/bin/awk \'{print tolower($1)}\')"; if [ "$got" != "$want" ]; then echo "SHA-256 mismatch for $name" >&2; /bin/rm -f "$part"; exit 1; fi; /bin/mv -f "$part" "$dst"; }; APP="$1"; RES="$APP/Contents/Resources"; /bin/mkdir -p "$RES"; fetch_pack 1 3 "new-game-actors.pck" "https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.0-alpha/new-game-actors.pck" "b1704dedf58852725c9ec00e0fd1d1339a939f4e6e97141e447db4be42fe899d" "1.34 GB"; fetch_pack 2 3 "new-game-world-1.pck" "https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.0-alpha/new-game-world-1.pck" "7de1ebc7e793f1864fa572eec10ca2b7c8415b70b3226bdebcb3b0fd00a174da" "1.37 GB"; fetch_pack 3 3 "new-game-world-2.pck" "https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.0-alpha/new-game-world-2.pck" "2db2fdb5da6c89407e47b66be00fa91483bfffa2e5248b1656e6dbbd6f5c0cad" "831.9 MB"; /usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true; [ -d "$APP" ] && ! /usr/bin/xattr -p com.apple.quarantine "$APP" >/dev/null 2>&1',
+            'set -eu; APP="$1"; RES="$APP/Contents/Resources"; /bin/mkdir -p "$RES"; PACK_DIR=""; for d in /opt/homebrew/opt/new-game-data/share/new-game-data /usr/local/opt/new-game-data/share/new-game-data; do   if [ -d "$d" ]; then PACK_DIR="$d"; break; fi; done; if [ -z "$PACK_DIR" ]; then echo "new-game-data pack folder not found" >&2; exit 1; fi; for p in new-game-actors.pck new-game-world-1.pck new-game-world-2.pck; do   src="$PACK_DIR/$p";   dst="$RES/$p";   [ -f "$src" ] || { echo "Missing pack $src" >&2; exit 1; };   /bin/rm -f "$dst";   /bin/cp -c "$src" "$dst" 2>/dev/null || /bin/ln -sf "$src" "$dst"; done; /usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true; [ -d "$APP" ] && ! /usr/bin/xattr -p com.apple.quarantine "$APP" >/dev/null 2>&1',
             "sh",
             "{{appdir}}/New Game.app",
           ]
@@ -34,7 +36,7 @@ cask "new-game" do
       res = system_command "/bin/sh",
                            args: [
                              "-c",
-                             'set -eu; fetch_pack() { idx="$1"; tot="$2"; name="$3"; url="$4"; want="$5"; sz="$6"; dst="$RES/$name"; if [ -f "$dst" ]; then   got="$(/usr/bin/shasum -a 256 "$dst" | /usr/bin/awk \'{print tolower($1)}\')";   if [ "$got" = "$want" ]; then echo "[$idx/$tot] $name already verified"; return 0; fi; fi; echo "[$idx/$tot] Downloading $name ($sz)..."; part="$dst.part.$$"; /usr/bin/curl -fL --retry 3 --progress-bar -o "$part" "$url" || { /bin/rm -f "$part"; exit 1; }; got="$(/usr/bin/shasum -a 256 "$part" | /usr/bin/awk \'{print tolower($1)}\')"; if [ "$got" != "$want" ]; then echo "SHA-256 mismatch for $name" >&2; /bin/rm -f "$part"; exit 1; fi; /bin/mv -f "$part" "$dst"; }; APP="$1"; RES="$APP/Contents/Resources"; /bin/mkdir -p "$RES"; fetch_pack 1 3 "new-game-actors.pck" "https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.0-alpha/new-game-actors.pck" "b1704dedf58852725c9ec00e0fd1d1339a939f4e6e97141e447db4be42fe899d" "1.34 GB"; fetch_pack 2 3 "new-game-world-1.pck" "https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.0-alpha/new-game-world-1.pck" "7de1ebc7e793f1864fa572eec10ca2b7c8415b70b3226bdebcb3b0fd00a174da" "1.37 GB"; fetch_pack 3 3 "new-game-world-2.pck" "https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.0-alpha/new-game-world-2.pck" "2db2fdb5da6c89407e47b66be00fa91483bfffa2e5248b1656e6dbbd6f5c0cad" "831.9 MB"; /usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true; [ -d "$APP" ] && ! /usr/bin/xattr -p com.apple.quarantine "$APP" >/dev/null 2>&1',
+                             'set -eu; APP="$1"; RES="$APP/Contents/Resources"; /bin/mkdir -p "$RES"; PACK_DIR=""; for d in /opt/homebrew/opt/new-game-data/share/new-game-data /usr/local/opt/new-game-data/share/new-game-data; do   if [ -d "$d" ]; then PACK_DIR="$d"; break; fi; done; if [ -z "$PACK_DIR" ]; then echo "new-game-data pack folder not found" >&2; exit 1; fi; for p in new-game-actors.pck new-game-world-1.pck new-game-world-2.pck; do   src="$PACK_DIR/$p";   dst="$RES/$p";   [ -f "$src" ] || { echo "Missing pack $src" >&2; exit 1; };   /bin/rm -f "$dst";   /bin/cp -c "$src" "$dst" 2>/dev/null || /bin/ln -sf "$src" "$dst"; done; /usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true; [ -d "$APP" ] && ! /usr/bin/xattr -p com.apple.quarantine "$APP" >/dev/null 2>&1',
                              "sh",
                              "#{appdir}/New Game.app",
                            ],
@@ -47,11 +49,11 @@ cask "new-game" do
 
   caveats <<~EOS
     New Game is not notarised by Apple yet. This cask verifies the SHA-256 digests
-    of the shared companion data packs (~3.5 GB), places them inside New Game.app,
+    of the game and its shared data packs (~3.5 GB), links them inside New Game.app,
     and clears Gatekeeper quarantine automatically.
 
-    Live rendering on physical Mac hardware has not been tested yet. If Metal closes
-    on launch, try the Vulkan renderer fallback:
+    Live 3D gameplay has not been tested on physical Mac hardware yet. If Metal
+    closes on launch, try the Vulkan renderer fallback:
       open -a "New Game" --args --rendering-driver vulkan
 
     Update from the title screen (Updates) or with:
