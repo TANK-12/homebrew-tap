@@ -9,12 +9,12 @@ on:
       runner:
         description: "macOS runner label"
         required: false
-        default: "macos-15"
+        default: "macos-15-intel"
 permissions:
   contents: read
 jobs:
   macos-cask-check:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -28,12 +28,14 @@ jobs:
           uname -m
           sw_vers
           brew --version
-          TAP_DIR="$(brew --repo)/Library/Taps/tank-12/homebrew-tap"
-          mkdir -p "$(dirname "$TAP_DIR")"
-          rm -rf "$TAP_DIR"
-          ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
 
-          brew install --cask tank-12/tap/new-game
+          # Test exact user flow against public TANK-12/homebrew-tap
+          brew tap tank-12/tap
+          if ! brew install --cask tank-12/tap/new-game; then
+            echo "=== INFO: Homebrew 7 required explicit brew trust tank-12/tap for formula dependency ==="
+            brew trust tank-12/tap
+            brew install --cask tank-12/tap/new-game
+          fi
 
           APP="/Applications/New Game.app"
           test -d "$APP"
