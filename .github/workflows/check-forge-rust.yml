@@ -37,7 +37,11 @@ jobs:
           app="/Applications/Forge Rust.app"
           lipo "$app/Contents/MacOS/forge-rust" -verify_arch x86_64 arm64
           forge-rust --version
+          "$app/Contents/MacOS/forge-rust" list > "$RUNNER_TEMP/app-catalog.txt"
           forge-rust list > "$RUNNER_TEMP/catalog.txt"
+          head -1 "$RUNNER_TEMP/app-catalog.txt"
+          head -1 "$RUNNER_TEMP/catalog.txt"
+          cmp "$RUNNER_TEMP/app-catalog.txt" "$RUNNER_TEMP/catalog.txt"
           grep -F "apps in $app/Contents/Resources/apps" "$RUNNER_TEMP/catalog.txt"
           grep -F "Garage" "$RUNNER_TEMP/catalog.txt"
           for cask in forge-link callmate-au peregrine; do

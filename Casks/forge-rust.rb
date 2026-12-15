@@ -7,7 +7,7 @@ cask "forge-rust" do
   desc "Local desktop workspace for files, notes, media and creative tools"
   homepage "https://github.com/TANK-12/forge-releases/releases/tag/forge-rust-v0.1.0"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Forge Rust.app"
   binary "#{appdir}/Forge Rust.app/Contents/MacOS/forge-rust"

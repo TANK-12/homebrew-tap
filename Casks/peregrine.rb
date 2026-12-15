@@ -7,7 +7,7 @@ cask "peregrine" do
   desc "Game profiles, settings backups and performance tips"
   homepage "https://github.com/TANK-12/forge-releases/releases/tag/forge-rust-v0.1.0"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Peregrine.app"
   binary "#{appdir}/Peregrine.app/Contents/MacOS/peregrine-cli"

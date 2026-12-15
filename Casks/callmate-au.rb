@@ -7,7 +7,7 @@ cask "callmate-au" do
   desc "Offline phone receptionist simulator for Australian trades"
   homepage "https://github.com/TANK-12/forge-releases/releases/tag/forge-rust-v0.1.0"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   binary "callmate/callmate"
 
