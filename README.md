@@ -21,6 +21,13 @@ brew trust tank-12/tap
   ```sh
   brew install --cask tank-12/tap/eighty-six
   ```
+- **Peregrine**, **CallMate AU** and **Forge Link** packages support Apple silicon and Intel on macOS 13 or later. Pick the commands for the apps you want. These are unsigned, unnotarized builds. Desktop interaction on a physical Mac is untested.
+  ```sh
+  brew install --cask tank-12/tap/peregrine
+  brew install --cask tank-12/tap/callmate-au
+  brew install --cask tank-12/tap/forge-link
+  ```
+  CallMate is an offline demo. Run `callmate serve` to see its local address. Forge Link requires an existing pairing. Run `forge-link --help` for its commands. Peregrine's live game capture runs on Windows.
 - **Forge** (Apple Silicon & Intel):
   ```sh
   brew install --cask tank-12/tap/forge

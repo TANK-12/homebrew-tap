@@ -1,0 +1,43 @@
+name: Check Forge Rust
+on:
+  push:
+    branches: [main]
+    paths:
+      - Casks/forge-link.rb
+      - Casks/callmate-au.rb
+      - Casks/peregrine.rb
+      - .github/workflows/check-forge-rust.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event.repository.private == false
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the live cask and the installed Intel slice
+        run: |
+          set -euo pipefail
+          for cask in forge-link callmate-au peregrine; do
+            ruby -c "Casks/$cask.rb"
+          done
+          brew tap tank-12/tap
+          if brew help trust >/dev/null 2>&1; then brew trust tank-12/tap; fi
+          for cask in forge-link callmate-au peregrine; do
+            brew install --cask "tank-12/tap/$cask"
+          done
+          forge-link --version
+          callmate --version
+          callmate simulate --scenario optout | grep -F 'Declined'
+          peregrine-cli --version
+          for cask in forge-link callmate-au peregrine; do
+            brew uninstall --cask "tank-12/tap/$cask"
+          done
