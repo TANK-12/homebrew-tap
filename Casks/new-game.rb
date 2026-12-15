@@ -8,14 +8,7 @@ cask "new-game" do
   desc "Open-world and multi-vehicle Godot 4 game prototype"
   homepage "https://openzenith.app/new-game"
 
-  on_arm do
-    depends_on macos: ">= :big_sur"
-  end
-  on_intel do
-    depends_on macos: ">= :high_sierra"
-  end
   depends_on formula: "tank-12/tap/new-game-data"
-
   app "New Game.app"
 
   # Homebrew 7 sandboxes postflight_steps offline; companion packs are already
