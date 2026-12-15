@@ -10,7 +10,20 @@ cask "forge-rust" do
   depends_on macos: :ventura
 
   app "Forge Rust.app"
-  binary "#{appdir}/Forge Rust.app/Contents/MacOS/forge-rust"
+  binary "forge-rust"
+
+  # macOS reports a symlink as the executable path. Launch from the bundle
+  # so the command finds the same Resources folder as the desktop app.
+  preflight do
+    require "shellwords"
+    program = "#{appdir}/Forge Rust.app/Contents/MacOS/forge-rust"
+    launcher = staged_path/"forge-rust"
+    launcher.write <<~SH
+      #!/bin/sh
+      exec #{Shellwords.escape(program)} "$@"
+    SH
+    launcher.chmod 0755
+  end
 
   caveats <<~EOS
     This build is unsigned by a Developer ID and has no Apple notarization.
