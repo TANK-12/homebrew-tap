@@ -1,0 +1,62 @@
+name: Verify New Game Cask
+on:
+  push:
+    paths:
+      - Casks/new-game.rb
+      - .github/workflows/check-new-game.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos-cask-check:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, verify bundle & companion packs, run --version, and uninstall
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          set -euo pipefail
+          brew --version
+          TAP_DIR="$(brew --repo)/Library/Taps/tank-12/homebrew-tap"
+          mkdir -p "$(dirname "$TAP_DIR")"
+          rm -rf "$TAP_DIR"
+          ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
+
+          brew audit --cask tank-12/tap/new-game || true
+          brew install --cask tank-12/tap/new-game
+
+          APP="/Applications/New Game.app"
+          test -d "$APP"
+          VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
+          echo "Plist CFBundleShortVersionString=$VER"
+          test "$VER" = "0.2.2"
+
+          file "$APP/Contents/MacOS/New Game"
+          file "$APP/Contents/MacOS/New Game" | grep -q "arm64"
+          file "$APP/Contents/MacOS/New Game" | grep -q "x86_64"
+
+          for pck in "New Game.pck" "new-game-actors.pck" "new-game-world-1.pck" "new-game-world-2.pck"; do
+            test -f "$APP/Contents/Resources/$pck"
+            ls -lh "$APP/Contents/Resources/$pck"
+          done
+
+          if /usr/bin/xattr -p com.apple.quarantine "$APP" >/dev/null 2>&1; then
+            echo "FAIL: com.apple.quarantine still set on $APP" >&2
+            exit 1
+          fi
+
+          OUT="$("$APP/Contents/MacOS/New Game" --headless -- --version 2>&1 || true)"
+          echo "$OUT"
+          echo "$OUT" | grep -q "New Game 0.2.2-alpha"
+
+          SAVE_DIR="$HOME/Library/Application Support/Godot/app_userdata/New Game/saves"
+          mkdir -p "$SAVE_DIR"
+          echo '{"slot":1}' > "$SAVE_DIR/slot1.json"
+          brew uninstall --cask tank-12/tap/new-game
+          test ! -e "$APP"
+          test -f "$SAVE_DIR/slot1.json"
+          echo "ALL MACOS HOMEBREW CASK CHECKS PASSED!"
