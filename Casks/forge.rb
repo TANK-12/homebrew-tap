@@ -14,7 +14,7 @@ cask "forge" do
   desc "Local-first desktop suite with 90+ private apps in one window"
   homepage "https://openzenith.app/"
 
-  depends_on macos: ">=:ventura"
+  depends_on macos: ">= :ventura"
 
   app "Forge.app"
 

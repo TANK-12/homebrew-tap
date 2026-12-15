@@ -1,0 +1,44 @@
+name: Verify Open Zenith Casks (2166)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Casks/forge.rb'
+      - 'Casks/forge-desktop.rb'
+      - 'Casks/eighty-six.rb'
+      - 'Casks/siliconaut.rb'
+      - 'Casks/zenith.rb'
+      - '.github/workflows/check-open-zenith-casks.yml'
+  workflow_dispatch:
+
+jobs:
+  verify-casks:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax and Homebrew tap load check for all 5 casks
+        run: |
+          set -euo pipefail
+          for f in Casks/forge.rb Casks/forge-desktop.rb Casks/eighty-six.rb Casks/siliconaut.rb Casks/zenith.rb; do
+            ruby -c "$f"
+          done
+          TAP_DIR="$(brew --repository)/Library/Taps/tank-12/homebrew-tap"
+          mkdir -p "$(dirname "$TAP_DIR")"
+          rm -rf "$TAP_DIR"
+          ln -s "$PWD" "$TAP_DIR"
+          for token in forge forge-desktop eighty-six siliconaut zenith; do
+            echo "=== brew info --cask tank-12/tap/$token ==="
+            brew info --cask "tank-12/tap/$token"
+          done
+      - name: End-to-end Homebrew install smoke test for Zenith and Siliconaut
+        run: |
+          set -euo pipefail
+          brew install --cask tank-12/tap/zenith
+          test -d /Applications/Zenith.app
+          /Applications/Zenith.app/Contents/MacOS/zenith --version
+          brew uninstall --cask tank-12/tap/zenith
+          brew install --cask tank-12/tap/siliconaut
+          test -d /Applications/Siliconaut.app
+          /Applications/Siliconaut.app/Contents/MacOS/siliconaut check
+          brew uninstall --cask tank-12/tap/siliconaut

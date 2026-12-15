@@ -8,7 +8,7 @@ cask "siliconaut" do
   desc "Simulate chips from atoms up with 20 interactive physics apps"
   homepage "https://openzenith.app/siliconaut"
 
-  depends_on macos: ">=:monterey"
+  depends_on macos: ">= :monterey"
 
   app "Siliconaut.app"
 
