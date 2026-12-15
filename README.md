@@ -1,2 +1,48 @@
-# homebrew-tap
-Official Open Zenith Homebrew tap for macOS apps and games (openzenith.app)
+# Open Zenith Homebrew Tap (`tank-12/tap`)
+
+Official Homebrew tap for Open Zenith macOS apps and games (<https://openzenith.app>).
+
+## Quick Start
+
+```sh
+brew tap tank-12/tap
+brew trust tank-12/tap
+```
+
+*(Note: `brew trust tank-12/tap` is for Homebrew 6+ / 7+ Tap Trust so companion data formulae like `new-game-data` load cleanly; older Homebrew versions do not need `brew trust`.)*
+
+## Available Casks
+
+- **New Game** (`0.2.2-alpha`, Apple Silicon & Intel universal + 3.5 GB data packs):
+  ```sh
+  brew install --cask tank-12/tap/new-game
+  ```
+- **Eighty Six** (Apple Silicon & Intel universal):
+  ```sh
+  brew install --cask tank-12/tap/eighty-six
+  ```
+- **Forge** (Apple Silicon & Intel):
+  ```sh
+  brew install --cask tank-12/tap/forge
+  ```
+- **Forge Desktop** (Apple Silicon & Intel):
+  ```sh
+  brew install --cask tank-12/tap/forge-desktop
+  ```
+- **Zenith** (Apple Silicon & Intel universal):
+  ```sh
+  brew install --cask tank-12/tap/zenith
+  ```
+- **Siliconaut** (Apple Silicon & Intel universal):
+  ```sh
+  brew install --cask tank-12/tap/siliconaut
+  ```
+
+## Updating & Uninstalling
+
+```sh
+brew upgrade --cask tank-12/tap/new-game
+brew uninstall --cask tank-12/tap/new-game
+```
+
+All casks verify SHA-256 checksums and strip `com.apple.quarantine` after installation (our macOS builds are not Apple-notarised yet). Uninstalling preserves your user data, saves, and settings.
