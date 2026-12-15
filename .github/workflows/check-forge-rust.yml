@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - Casks/forge-rust.rb
       - Casks/forge-link.rb
       - Casks/callmate-au.rb
       - Casks/peregrine.rb
@@ -26,11 +27,19 @@ jobs:
       - name: Check the live cask and the installed Intel slice
         run: |
           set -euo pipefail
-          for cask in forge-link callmate-au peregrine; do
+          for cask in forge-rust forge-link callmate-au peregrine; do
             ruby -c "Casks/$cask.rb"
           done
           brew tap tank-12/tap
           if brew help trust >/dev/null 2>&1; then brew trust tank-12/tap; fi
+          brew info --cask tank-12/tap/forge-rust
+          brew install --cask tank-12/tap/forge-rust
+          app="/Applications/Forge Rust.app"
+          lipo "$app/Contents/MacOS/forge-rust" -verify_arch x86_64 arm64
+          forge-rust --version
+          forge-rust list > "$RUNNER_TEMP/catalog.txt"
+          grep -F "apps in $app/Contents/Resources/apps" "$RUNNER_TEMP/catalog.txt"
+          grep -F "Garage" "$RUNNER_TEMP/catalog.txt"
           for cask in forge-link callmate-au peregrine; do
             brew install --cask "tank-12/tap/$cask"
           done
@@ -38,6 +47,7 @@ jobs:
           callmate --version
           callmate simulate --scenario optout | grep -F 'Declined'
           peregrine-cli --version
-          for cask in forge-link callmate-au peregrine; do
+          for cask in forge-link callmate-au peregrine forge-rust; do
             brew uninstall --cask "tank-12/tap/$cask"
           done
+          test ! -e "$app"
