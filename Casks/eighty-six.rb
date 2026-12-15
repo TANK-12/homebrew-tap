@@ -8,7 +8,7 @@ cask "eighty-six" do
   desc "Physics-driven four-legged Juggernaut walker mech game"
   homepage "https://openzenith.app/eightysix"
 
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
 
   app "Eighty Six.app"
 

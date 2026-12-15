@@ -14,7 +14,7 @@ cask "forge-desktop" do
   desc "Particles, live wallpapers, music visualiser and desktop widgets"
   homepage "https://openzenith.app/desktop"
 
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
 
   app "Forge Desktop.app"
 

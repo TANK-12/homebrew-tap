@@ -8,7 +8,7 @@ cask "zenith" do
   desc "Open-source Rust desktop shell with atomic undo and plain-English wishes"
   homepage "https://openzenith.app/zenith"
 
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   app "Zenith.app"
 

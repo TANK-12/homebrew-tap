@@ -4,17 +4,17 @@ cask "forge" do
   on_arm do
     url "https://github.com/TANK-12/forge-releases/releases/download/v0.4.13/Forge-0.4.13-macos-arm64.dmg"
     sha256 "0cf22659b83064469ae04ea955e0c3098702d232efc7f996140767f4f395d5b9"
+    depends_on macos: :ventura
   end
   on_intel do
     url "https://github.com/TANK-12/forge-releases/releases/download/v0.4.13/Forge-0.4.13-macos-x64.dmg"
     sha256 "aec6df7ccd8b1f6c338bb0eb68e93a2fa943b781f520069b56cf0f33a8f26d1e"
+    depends_on macos: :sonoma
   end
 
   name "Forge"
   desc "Local-first desktop suite with 90+ private apps in one window"
   homepage "https://openzenith.app/"
-
-  depends_on macos: ">= :ventura"
 
   app "Forge.app"
 

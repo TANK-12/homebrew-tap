@@ -5,10 +5,10 @@ cask "siliconaut" do
   url "https://github.com/TANK-12/forge-releases/releases/download/siliconaut-v0.2.0/Siliconaut-0.2.0-macos-universal.dmg"
 
   name "Siliconaut"
-  desc "Simulate chips from atoms up with 20 interactive physics apps"
+  desc "Simulate chips from atoms up with interactive physics apps"
   homepage "https://openzenith.app/siliconaut"
 
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   app "Siliconaut.app"
 
