@@ -1,4 +1,4 @@
-name: Verify New Game Cask
+name: Verify Misaligned Worlds
 on:
   push:
     paths:
@@ -28,6 +28,8 @@ jobs:
           uname -m
           sw_vers
           brew --version
+          ruby -c Casks/new-game.rb
+          ruby -c Formula/new-game-data.rb
 
           # Test exact user flow against public TANK-12/homebrew-tap
           brew tap tank-12/tap
@@ -37,17 +39,17 @@ jobs:
             brew install --cask tank-12/tap/new-game
           fi
 
-          APP="/Applications/New Game.app"
+          APP="/Applications/Misaligned Worlds.app"
           test -d "$APP"
           VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
           echo "Plist CFBundleShortVersionString=$VER"
-          test "$VER" = "0.2.2"
+          test "$VER" = "0.2.3"
 
-          file "$APP/Contents/MacOS/New Game"
-          file "$APP/Contents/MacOS/New Game" | grep -q "arm64"
-          file "$APP/Contents/MacOS/New Game" | grep -q "x86_64"
+          file "$APP/Contents/MacOS/Misaligned Worlds"
+          file "$APP/Contents/MacOS/Misaligned Worlds" | grep -q "arm64"
+          file "$APP/Contents/MacOS/Misaligned Worlds" | grep -q "x86_64"
 
-          for pck in "New Game.pck" "new-game-actors.pck" "new-game-world-1.pck" "new-game-world-2.pck"; do
+          for pck in "Misaligned Worlds.pck" "new-game-actors.pck" "new-game-world-1.pck" "new-game-world-2.pck" "new-game-world-3.pck"; do
             test -e "$APP/Contents/Resources/$pck"
             ls -lh "$APP/Contents/Resources/$pck"
           done
@@ -57,14 +59,38 @@ jobs:
             exit 1
           fi
 
-          OUT="$("$APP/Contents/MacOS/New Game" --headless -- --version 2>&1 || true)"
+          OUT="$("$APP/Contents/MacOS/Misaligned Worlds" --headless -- --version 2>&1)"
           echo "$OUT"
-          echo "$OUT" | grep -q "New Game 0.2.2-alpha"
+          echo "$OUT" | grep -q "Misaligned Worlds 0.2.3-alpha"
 
+          codesign --verify --deep --strict "$APP"
+          "$APP/Contents/MacOS/Misaligned Worlds" --headless --quit-after 120
           SAVE_DIR="$HOME/Library/Application Support/Godot/app_userdata/New Game/saves"
           mkdir -p "$SAVE_DIR"
           echo '{"slot":1}' > "$SAVE_DIR/slot1.json"
           brew uninstall --cask tank-12/tap/new-game
           test ! -e "$APP"
           test -f "$SAVE_DIR/slot1.json"
-          echo "ALL MACOS HOMEBREW CASK CHECKS PASSED!"
+          echo "Uninstall kept the existing New Game save."
+      - name: Install from the public one-click download and verify reinstallation
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url="https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.3-alpha"
+          zip="Misaligned-Worlds-Installer-macOS.zip"
+          curl -fsSL --retry 3 "$url/$zip" -o "$zip"
+          echo "5966dae652c34543b6fae9313119f9ad9e35139ed269e45b8eeed67913bc5838  $zip" | shasum -a 256 -c -
+          ditto -xk "$zip" installer
+          cmd="installer/Install Misaligned Worlds.command"
+          test -x "$cmd"
+          dest="$RUNNER_TEMP/Mac apps"
+          "$cmd" --dir "$dest" --no-launch
+          app="$dest/Misaligned Worlds.app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/Misaligned Worlds" --headless -- --version 2>&1 | tee version.log
+          grep -F "Misaligned Worlds 0.2.3-alpha" version.log
+          "$cmd" --dir "$dest" --no-launch | tee reinstall.log
+          test "$(grep -c 'already up to date' reinstall.log)" -eq 4
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/Misaligned Worlds" --headless --quit-after 120
+          test -f "$HOME/Library/Application Support/Godot/app_userdata/New Game/saves/slot1.json"

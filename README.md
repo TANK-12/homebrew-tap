@@ -13,7 +13,9 @@ brew trust tank-12/tap
 
 ## Available Casks
 
-- **New Game** (`0.2.2-alpha`, Apple Silicon & Intel universal + 3.5 GB data packs):
+- **Misaligned Worlds** (`0.2.3-alpha`, Apple silicon and Intel, about 6.5 GB).
+  Formerly New Game. Keep the original tap name and save folder. When upgrading,
+  upgrade `tank-12/tap/new-game-data` first to get the three Mac world packs.
   ```sh
   brew install --cask tank-12/tap/new-game
   ```
