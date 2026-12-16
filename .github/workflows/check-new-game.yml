@@ -43,7 +43,7 @@ jobs:
           test -d "$APP"
           VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
           echo "Plist CFBundleShortVersionString=$VER"
-          test "$VER" = "0.2.3"
+          test "$VER" = "0.2.4"
 
           file "$APP/Contents/MacOS/Misaligned Worlds"
           file "$APP/Contents/MacOS/Misaligned Worlds" | grep -q "arm64"
@@ -61,7 +61,7 @@ jobs:
 
           OUT="$("$APP/Contents/MacOS/Misaligned Worlds" --headless -- --version 2>&1)"
           echo "$OUT"
-          echo "$OUT" | grep -q "Misaligned Worlds 0.2.3-alpha"
+          echo "$OUT" | grep -q "Misaligned Worlds 0.2.4-alpha"
 
           codesign --verify --deep --strict "$APP"
           "$APP/Contents/MacOS/Misaligned Worlds" --headless --quit-after 120
@@ -76,10 +76,10 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          url="https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.3-alpha"
+          url="https://github.com/TANK-12/forge-releases/releases/download/new-game-0.2.4-alpha"
           zip="Misaligned-Worlds-Installer-macOS.zip"
           curl -fsSL --retry 3 "$url/$zip" -o "$zip"
-          echo "5966dae652c34543b6fae9313119f9ad9e35139ed269e45b8eeed67913bc5838  $zip" | shasum -a 256 -c -
+          echo "1ca5ecf139dc2f53b54ee551438ad895e1664c3638933d08c7162c4270b16999  $zip" | shasum -a 256 -c -
           ditto -xk "$zip" installer
           cmd="installer/Install Misaligned Worlds.command"
           test -x "$cmd"
@@ -88,9 +88,39 @@ jobs:
           app="$dest/Misaligned Worlds.app"
           codesign --verify --deep --strict "$app"
           "$app/Contents/MacOS/Misaligned Worlds" --headless -- --version 2>&1 | tee version.log
-          grep -F "Misaligned Worlds 0.2.3-alpha" version.log
+          grep -F "Misaligned Worlds 0.2.4-alpha" version.log
           "$cmd" --dir "$dest" --no-launch | tee reinstall.log
           test "$(grep -c 'already up to date' reinstall.log)" -eq 4
           codesign --verify --deep --strict "$app"
           "$app/Contents/MacOS/Misaligned Worlds" --headless --quit-after 120
           test -f "$HOME/Library/Application Support/Godot/app_userdata/New Game/saves/slot1.json"
+
+      - name: Exercise the signed in-game download and bundle replacement
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          dest="$RUNNER_TEMP/Mac apps"
+          app="$dest/Misaligned Worlds.app"
+          game="$app/Contents/MacOS/Misaligned Worlds"
+          profile="$HOME/Library/Application Support/Godot/app_userdata/New Game"
+          receipt="$profile/update/.update-result.json"
+          test ! -e "$receipt"
+
+          # Replay the current package as an upgrade so the same automated
+          # check works before the next version exists.
+          "$game" --headless -- --apply-update --no-relaunch --update-force-version=0.0.0 | tee apply.log
+          grep -F '"received_bytes":' apply.log
+          for attempt in {1..120}; do
+            if test -s "$receipt"; then break; fi
+            sleep 1
+          done
+          cat "$receipt"
+          grep -F '"ok":true' "$receipt"
+          test -d "$dest"/.update-previous.*/"Misaligned Worlds.app"
+          codesign --verify --deep --strict "$app"
+          for pack in new-game-actors.pck new-game-world-{1,2,3}.pck; do
+            test -s "$app/Contents/Resources/$pack"
+          done
+          "$game" --headless -- --check-update | tee current.log
+          grep -F '"has_update":false' current.log
+          test -f "$profile/saves/slot1.json"
