@@ -33,6 +33,20 @@ jobs:
             echo "=== brew info --cask tank-12/tap/$token ==="
             brew info --cask "tank-12/tap/$token"
           done
+      - name: Install Eighty Six, check its signed bundle and start it
+        run: |
+          set -euo pipefail
+          brew install --cask tank-12/tap/eighty-six
+          app="/Applications/Eighty Six.app"
+          binary="$app/Contents/MacOS/Eighty Six"
+          lipo "$binary" -verify_arch arm64 x86_64
+          codesign --verify --deep --strict "$app"
+          version="$(brew info --json=v2 --cask tank-12/tap/eighty-six | jq -r '.casks[0].version')"
+          "$binary" --headless -- --version 2>&1 | tee version.log
+          grep -F "Eighty Six $version" version.log
+          "$binary" --headless --quit-after 120
+          brew uninstall --cask tank-12/tap/eighty-six
+          test ! -e "$app"
       - name: End-to-end Homebrew install smoke test for Zenith and Siliconaut
         run: |
           set -euo pipefail

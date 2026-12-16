@@ -19,7 +19,7 @@ brew trust tank-12/tap
   ```sh
   brew install --cask tank-12/tap/new-game
   ```
-- **Eighty Six** (Apple Silicon & Intel universal):
+- **Eighty Six** (`0.2.1-alpha`, Apple silicon and Intel):
   ```sh
   brew install --cask tank-12/tap/eighty-six
   ```
