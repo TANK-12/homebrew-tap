@@ -1,11 +1,11 @@
 cask "forge-rust" do
-  version "0.1.1"
-  sha256 "bdd233142be093e31f765d77aa8eb2d27675b372958399a3eb640ab6bed01d3c"
+  version "0.1.2"
+  sha256 "3a905739694c156fa66ab65b088a20cd353f4fa2f032aee4619cbd3cdf87530b"
 
   url "https://github.com/TANK-12/forge-releases/releases/download/forge-rust-v#{version}/Forge-Rust-#{version}-macos-universal.dmg"
   name "Forge Rust"
   desc "Local desktop workspace for files, notes, media and creative tools"
-  homepage "https://github.com/TANK-12/forge-releases/releases/tag/forge-rust-v0.1.1"
+  homepage "https://github.com/TANK-12/forge-releases/releases/tag/forge-rust-v0.1.2"
 
   depends_on macos: :ventura
 
