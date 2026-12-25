@@ -1,11 +1,11 @@
 cask "forge-rust" do
-  version "0.1.2"
-  sha256 "3a905739694c156fa66ab65b088a20cd353f4fa2f032aee4619cbd3cdf87530b"
+  version "0.1.4"
+  sha256 "dbc4eb65b143a5ee79a9c2f9ba55c16b81d87c250e040e2d8c693d0143bc3be8"
 
   url "https://github.com/TANK-12/forge-releases/releases/download/forge-rust-v#{version}/Forge-Rust-#{version}-macos-universal.dmg"
   name "Forge Rust"
-  desc "Local desktop workspace for files, notes, media and creative tools"
-  homepage "https://github.com/TANK-12/forge-releases/releases/tag/forge-rust-v0.1.2"
+  desc "One fast native Rust desktop hosting 125+ built-in local apps"
+  homepage "https://openzenith.app/forge-rust.html"
 
   depends_on macos: :ventura
 
@@ -42,9 +42,27 @@ cask "forge-rust" do
     end
   end
 
+  if self.class.method_defined?(:postflight_steps)
+    postflight_steps do
+      run "/bin/sh",
+          args: [
+            "-c",
+            '/usr/bin/xattr -dr com.apple.quarantine "$1" 2>/dev/null || true',
+            "sh",
+            "{{appdir}}/Forge Rust.app",
+          ]
+    end
+  else
+    postflight do
+      system_command "/usr/bin/xattr",
+                     args: ["-dr", "com.apple.quarantine", "#{appdir}/Forge Rust.app"],
+                     must_succeed: false
+    end
+  end
+
   caveats <<~EOS
-    This build is unsigned by a Developer ID and has no Apple notarization.
-    The interactive desktop is untested on a physical Mac.
+    Forge Rust is ad-hoc signed without an Apple Developer ID or notarization.
+    This cask clears Apple quarantine from Forge Rust.app after install and upgrade.
     Uninstalling keeps your documents and settings.
   EOS
 end
